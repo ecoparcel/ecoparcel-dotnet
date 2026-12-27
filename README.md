@@ -1,3 +1,5 @@
+[![Ecoparcel](https://raw.githubusercontent.com/ecoparcel/ecoparcel-dotnet/main/.github/ecoparcel.png)](https://www.ecoparcel.eu/)
+
 # Ecoparcel for .NET
 
 [![CI](https://github.com/ecoparcel/ecoparcel-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/ecoparcel/ecoparcel-dotnet/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green.svg)](https://github.com/ecoparcel/ecoparcel-dotnet/blob/main/LICENSE)
