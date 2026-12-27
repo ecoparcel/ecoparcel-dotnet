@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/ecoparcel/ecoparcel-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/ecoparcel/ecoparcel-dotnet/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green.svg)](https://github.com/ecoparcel/ecoparcel-dotnet/blob/main/LICENSE)
 
+[Ecoparcel](https://www.ecoparcel.eu/) · [Developer docs](https://www.ecoparcel.eu/docs/) · [API reference](https://www.ecoparcel.eu/docs/api/) · [All SDKs](https://www.ecoparcel.eu/docs/sdk/)
+
 Ecoparcel is a courier for parcels and pallets across Europe. This SDK has one method for each of the 14 calls of the Ecoparcel API v2. .NET 8 or newer; the only dependency is `Microsoft.Extensions.Http`.
 
 ```bash
@@ -18,12 +20,12 @@ var order = await client.CreateOrderAsync(new()
 {
     Shipper = new()
     {
-        ContactName = "Jonas Jonaitis",
-        Address = "Ozo g. 25",
-        City = "Vilnius",
-        Postcode = "07150",
-        Country = "LT",
-        Phone = "+37060000000",
+        ContactName = "Carlos Moreno",
+        Address = "Calle Mayor 5",
+        City = "Madrid",
+        Postcode = "28013",
+        Country = "ES",
+        Phone = "+34910000000",
         Email = "shop@example.com",
     },
     Consignee = new()

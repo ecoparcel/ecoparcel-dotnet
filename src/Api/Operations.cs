@@ -152,7 +152,7 @@ public abstract class Operations
 
 internal static class Facts
 {
-    internal const string SdkVersion = "0.1.0";
+    internal const string SdkVersion = "1.0.0";
 
     internal static readonly Dictionary<string, Type> WebhookEvents = new()
     {

@@ -11,12 +11,12 @@ internal static class Quickstart
         {
             Shipper = new()
             {
-                ContactName = "Jonas Jonaitis",
-                Address = "Ozo g. 25",
-                City = "Vilnius",
-                Postcode = "07150",
-                Country = "LT",
-                Phone = "+37060000000",
+                ContactName = "Carlos Moreno",
+                Address = "Calle Mayor 5",
+                City = "Madrid",
+                Postcode = "28013",
+                Country = "ES",
+                Phone = "+34910000000",
                 Email = "shop@example.com",
             },
             Consignee = new()

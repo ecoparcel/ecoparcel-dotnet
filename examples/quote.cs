@@ -8,7 +8,7 @@ internal static class QuoteShipment
         using var client = new EcoparcelClient(Environment.GetEnvironmentVariable("ECOPARCEL_API_KEY"));
         var quote = await client.GetQuoteAsync(new()
         {
-            Shipper = new() { Country = "LT", Postcode = "07150" },
+            Shipper = new() { Country = "ES", Postcode = "28013" },
             Consignee = new() { Country = "DE", Postcode = "10115" },
             Parcels = [new() { Weight = 2, Length = 30, Width = 20, Height = 10 }],
         });
