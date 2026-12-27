@@ -1,0 +1,29 @@
+name: Publish to NuGet
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet run --project tests
+      - run: dotnet pack src --output dist
+      - name: Tag matches the package version
+        run: test -f "dist/Ecoparcel.Sdk.${GITHUB_REF_NAME#v}.nupkg"
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: larry-zellwo
+      - run: dotnet nuget push "dist/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}

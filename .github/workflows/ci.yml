@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - dotnet: 8.0.x
+            roll-forward: Minor
+          - dotnet: 10.0.x
+            roll-forward: LatestMajor
+    env:
+      DOTNET_ROLL_FORWARD: ${{ matrix.roll-forward }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        id: setup
+        with:
+          dotnet-version: ${{ matrix.dotnet }}
+      # The runner has newer SDKs, and the newest one wins without this file.
+      - run: dotnet new globaljson --sdk-version ${{ steps.setup.outputs.dotnet-version }}
+      - run: dotnet build tests -warnaserror
+      - run: dotnet run --project tests --no-build
+      - run: dotnet pack src -warnaserror --output dist
