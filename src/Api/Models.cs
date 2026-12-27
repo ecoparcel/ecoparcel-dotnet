@@ -168,7 +168,7 @@ public static class PackageType
     public const string Pallet = "pallet";
 }
 
-/// <summary>Where one parcel stands. <c>delivery_ready</c> waits at a locker or parcel shop; <c>completed</c> is delivered.</summary>
+/// <summary>Where one parcel stands. <c>delivery_ready</c> is out for delivery; <c>completed</c> is delivered.</summary>
 public static class ParcelStatus
 {
     /// <summary><c>draft</c></summary>
