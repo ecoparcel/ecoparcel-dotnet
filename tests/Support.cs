@@ -100,12 +100,13 @@ internal static class Support
     /// <summary>Call the method a fixture is about, the way a user would.</summary>
     internal static async Task<object?> CallCaseAsync(EcoparcelClient client, JsonNode fixture)
     {
-        var method = typeof(EcoparcelClient).GetMethod($"{Pascal((string)fixture["operationId"]!)}Async")!;
+        var name = $"{Pascal((string)fixture["operationId"]!)}Async";
+        var method = typeof(EcoparcelClient).GetMethods().Where(item => item.Name == name).MaxBy(item => item.GetParameters().Length)!;
         var values = new Dictionary<string, JsonNode?>(StringComparer.OrdinalIgnoreCase);
         foreach (var (parameter, value) in method.GetParameters().Zip(fixture["arguments"]!.AsArray())) values[parameter.Name!] = value;
-        foreach (var (name, value) in fixture["options"]!.AsObject()) values[Pascal(name)] = value;
+        foreach (var (option, value) in fixture["options"]!.AsObject()) values[Pascal(option)] = value;
         var request = fixture["request"]!;
-        foreach (var name in new[] { "body", "idempotencyKey" }.Where(name => request[name] is not null)) values[name] = request[name];
+        foreach (var part in new[] { "body", "idempotencyKey" }.Where(part => request[part] is not null)) values[part] = request[part];
         var arguments = method.GetParameters().Select(item => values.Remove(item.Name!, out var value) ? value.Deserialize(item.ParameterType) : Default(item)).ToArray();
         Check(string.Join(",", values.Keys), "", "arguments the method does not take");
         var task = (Task)method.Invoke(client, arguments)!;

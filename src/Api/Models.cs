@@ -335,6 +335,102 @@ public static class WebhookEventType
     public const string SurchargeAdded = "surcharge.added";
 }
 
+/// <summary>An address to save in My Addresses.</summary>
+public sealed class AddressCreate
+{
+    /// <summary>Street, house and flat in one line.</summary>
+    [JsonPropertyName("address")]
+    public required string Address { get; init; }
+
+    /// <summary>City.</summary>
+    [JsonPropertyName("city")]
+    public required string City { get; init; }
+
+    /// <summary>Person the courier asks for.</summary>
+    [JsonPropertyName("contact_name")]
+    public required string ContactName { get; init; }
+
+    /// <summary>Two-letter country code.</summary>
+    [JsonPropertyName("country")]
+    public required string Country { get; init; }
+
+    /// <summary>Email address.</summary>
+    [JsonPropertyName("email")]
+    public required string Email { get; init; }
+
+    /// <summary>Phone number. Without a country code it is read as a number of <c>country</c>.</summary>
+    [JsonPropertyName("phone")]
+    public required string Phone { get; init; }
+
+    /// <summary>Postcode as written locally.</summary>
+    [JsonPropertyName("postcode")]
+    public required string Postcode { get; init; }
+
+    /// <summary>Company name.</summary>
+    [JsonPropertyName("company")]
+    public string? Company { get; init; }
+
+    /// <summary>County or region, where the country uses one.</summary>
+    [JsonPropertyName("county")]
+    public string? County { get; init; }
+
+    /// <summary>Mark it as the default recipient. The one before stops being it.</summary>
+    [JsonPropertyName("is_default_recipient")]
+    public bool? IsDefaultRecipient { get; init; }
+
+    /// <summary>Make it the sender of every order that names none. The one before stops being it.</summary>
+    [JsonPropertyName("is_default_sender")]
+    public bool? IsDefaultSender { get; init; }
+}
+
+/// <summary>What to change on a saved address. What you leave out stays; an empty text clears <c>company</c> or <c>county</c>.</summary>
+public sealed class AddressUpdate
+{
+    /// <summary>Street, house and flat in one line.</summary>
+    [JsonPropertyName("address")]
+    public string? Address { get; init; }
+
+    /// <summary>City.</summary>
+    [JsonPropertyName("city")]
+    public string? City { get; init; }
+
+    /// <summary>Company name.</summary>
+    [JsonPropertyName("company")]
+    public string? Company { get; init; }
+
+    /// <summary>Person the courier asks for.</summary>
+    [JsonPropertyName("contact_name")]
+    public string? ContactName { get; init; }
+
+    /// <summary>Two-letter country code.</summary>
+    [JsonPropertyName("country")]
+    public string? Country { get; init; }
+
+    /// <summary>County or region, where the country uses one.</summary>
+    [JsonPropertyName("county")]
+    public string? County { get; init; }
+
+    /// <summary>Email address.</summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; init; }
+
+    /// <summary><c>true</c> marks it as the default recipient. The one before stops being it.</summary>
+    [JsonPropertyName("is_default_recipient")]
+    public bool? IsDefaultRecipient { get; init; }
+
+    /// <summary><c>true</c> makes it the sender of every order that names none. The one before stops being it.</summary>
+    [JsonPropertyName("is_default_sender")]
+    public bool? IsDefaultSender { get; init; }
+
+    /// <summary>Phone number. Without a country code it is read as a number of <c>country</c>.</summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; init; }
+
+    /// <summary>Postcode as written locally.</summary>
+    [JsonPropertyName("postcode")]
+    public string? Postcode { get; init; }
+}
+
 /// <summary>The whole declaration. It replaces an earlier one.</summary>
 public sealed class CustomsInput
 {
@@ -382,7 +478,7 @@ public sealed class CustomsItemInput
     [JsonPropertyName("quantity")]
     public required long Quantity { get; init; }
 
-    /// <summary>Value of one piece in EUR.</summary>
+    /// <summary>Value of one piece, in the <c>currency</c> of the call. Without one it is EUR.</summary>
     [JsonPropertyName("unit_value")]
     public required string UnitValue { get; init; }
 
@@ -415,44 +511,88 @@ public sealed class CustomsPartyInput
     public IReadOnlyList<TaxIdInput>? TaxIds { get; init; }
 }
 
-/// <summary>One end of a shipment.</summary>
+/// <summary>A product to send. Weight, sizes and value are of one piece.</summary>
+public sealed class Item
+{
+    /// <summary>Its name. The names of the products in a parcel become its <c>description</c>.</summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
+
+    /// <summary>How many pieces.</summary>
+    [JsonPropertyName("quantity")]
+    public required long Quantity { get; init; }
+
+    /// <summary>Weight of one piece in kilograms.</summary>
+    [JsonPropertyName("weight")]
+    public required double Weight { get; init; }
+
+    /// <summary>Height of one piece in centimetres.</summary>
+    [JsonPropertyName("height")]
+    public double? Height { get; init; }
+
+    /// <summary>Length of one piece in centimetres.</summary>
+    [JsonPropertyName("length")]
+    public double? Length { get; init; }
+
+    /// <summary>Value of one piece, in the <c>currency</c> of the call. Without one it is EUR.</summary>
+    [JsonPropertyName("value")]
+    public string? Value { get; init; }
+
+    /// <summary>Width of one piece in centimetres.</summary>
+    [JsonPropertyName("width")]
+    public double? Width { get; init; }
+}
+
+/// <summary>The products of one shipment.</summary>
+public sealed class ItemsToPack
+{
+    /// <summary>Every product of the shipment.</summary>
+    [JsonPropertyName("items")]
+    public required IReadOnlyList<Item> Items { get; init; }
+
+    /// <summary>Currency of every <c>value</c> in this call and in its answer. Nothing is converted. Empty means EUR.</summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; init; }
+}
+
+/// <summary>One end of a shipment. The sender needs every field but <c>company</c> and <c>county</c>. So does the recipient when the order is paid; an unpaid order can do with the country.</summary>
 public sealed class OrderAddress
 {
-    /// <summary>Street, house and flat in one line.</summary>
-    [JsonPropertyName("address")]
-    public required string Address { get; init; }
-
-    /// <summary>City.</summary>
-    [JsonPropertyName("city")]
-    public required string City { get; init; }
-
-    /// <summary>Person the courier asks for.</summary>
-    [JsonPropertyName("contact_name")]
-    public required string ContactName { get; init; }
-
     /// <summary>Two-letter country code.</summary>
     [JsonPropertyName("country")]
     public required string Country { get; init; }
 
-    /// <summary>Gets the tracking messages.</summary>
-    [JsonPropertyName("email")]
-    public required string Email { get; init; }
+    /// <summary>Street, house and flat in one line.</summary>
+    [JsonPropertyName("address")]
+    public string? Address { get; init; }
 
-    /// <summary>Phone number with country code.</summary>
-    [JsonPropertyName("phone")]
-    public required string Phone { get; init; }
-
-    /// <summary>Postcode as written locally.</summary>
-    [JsonPropertyName("postcode")]
-    public required string Postcode { get; init; }
+    /// <summary>City.</summary>
+    [JsonPropertyName("city")]
+    public string? City { get; init; }
 
     /// <summary>Company name.</summary>
     [JsonPropertyName("company")]
     public string? Company { get; init; }
 
+    /// <summary>Person the courier asks for.</summary>
+    [JsonPropertyName("contact_name")]
+    public string? ContactName { get; init; }
+
     /// <summary>County or region, where the country uses one.</summary>
     [JsonPropertyName("county")]
     public string? County { get; init; }
+
+    /// <summary>Gets the tracking messages.</summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; init; }
+
+    /// <summary>Phone number. Without a country code it is read as a number of <c>country</c>.</summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; init; }
+
+    /// <summary>Postcode as written locally.</summary>
+    [JsonPropertyName("postcode")]
+    public string? Postcode { get; init; }
 }
 
 /// <summary>An empty body cancels and refunds to the balance.</summary>
@@ -470,7 +610,7 @@ public sealed class OrderCancel
 /// <summary>A new order. Sender and parcels can be left out when you have a default for them.</summary>
 public sealed class OrderCreate
 {
-    /// <summary>Who receives.</summary>
+    /// <summary>Who receives. Without <c>pay</c> the country is enough and the rest can come later.</summary>
     [JsonPropertyName("consignee")]
     public required OrderAddress Consignee { get; init; }
 
@@ -481,6 +621,10 @@ public sealed class OrderCreate
     /// <summary>Pickup day. Empty means the first possible one.</summary>
     [JsonPropertyName("collection_date")]
     public string? CollectionDate { get; init; }
+
+    /// <summary>Currency of this call: of every <c>value</c> of <c>parcels</c> and <c>unit_value</c> of <c>customs</c>. We turn them into EUR at our daily rate. Empty means EUR. Prices, <c>expected_total</c> and every charge stay in EUR.</summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; init; }
 
     /// <summary>Declaration for a route out of the EU. Needed before the order is paid.</summary>
     [JsonPropertyName("customs")]
@@ -578,6 +722,10 @@ public sealed class OrderUpdate
     [JsonPropertyName("consignee_point")]
     public string? ConsigneePoint { get; init; }
 
+    /// <summary>Currency of this call: of every <c>value</c> of <c>parcels</c> and <c>unit_value</c> of <c>customs</c>. We turn them into EUR at our daily rate. Empty means EUR. Prices, <c>expected_total</c> and every charge stay in EUR.</summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; init; }
+
     /// <summary>Replaces the whole declaration.</summary>
     [JsonPropertyName("customs")]
     public CustomsInput? Customs { get; init; }
@@ -607,6 +755,78 @@ public sealed class OrderUpdate
     public string? Variant { get; init; }
 }
 
+/// <summary>A package to save in My Packages.</summary>
+public sealed class PackageCreate
+{
+    /// <summary>Height in centimetres.</summary>
+    [JsonPropertyName("height")]
+    public required double Height { get; init; }
+
+    /// <summary>Length in centimetres.</summary>
+    [JsonPropertyName("length")]
+    public required double Length { get; init; }
+
+    /// <summary>Its name.</summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
+
+    /// <summary>Weight in kilograms, used when a call names none. At least 1.</summary>
+    [JsonPropertyName("weight")]
+    public required double Weight { get; init; }
+
+    /// <summary>Width in centimetres.</summary>
+    [JsonPropertyName("width")]
+    public required double Width { get; init; }
+
+    /// <summary>Make it the default package. The one before stops being it.</summary>
+    [JsonPropertyName("is_default")]
+    public bool? IsDefault { get; init; }
+
+    /// <summary>Percent of the volume kept for packing material, 0 to 50. Empty means 10.</summary>
+    [JsonPropertyName("packing_share")]
+    public long? PackingShare { get; init; }
+
+    /// <summary>Value in EUR, used when a call names none. Empty means 1.00.</summary>
+    [JsonPropertyName("value")]
+    public string? Value { get; init; }
+}
+
+/// <summary>What to change on a package. What you leave out stays.</summary>
+public sealed class PackageUpdate
+{
+    /// <summary>Height in centimetres.</summary>
+    [JsonPropertyName("height")]
+    public double? Height { get; init; }
+
+    /// <summary><c>true</c> makes it the default package. The one before stops being it.</summary>
+    [JsonPropertyName("is_default")]
+    public bool? IsDefault { get; init; }
+
+    /// <summary>Length in centimetres.</summary>
+    [JsonPropertyName("length")]
+    public double? Length { get; init; }
+
+    /// <summary>Its name.</summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; init; }
+
+    /// <summary>Percent of the volume kept for packing material, 0 to 50.</summary>
+    [JsonPropertyName("packing_share")]
+    public long? PackingShare { get; init; }
+
+    /// <summary>Value in EUR, used when a call names none.</summary>
+    [JsonPropertyName("value")]
+    public string? Value { get; init; }
+
+    /// <summary>Weight in kilograms, used when a call names none. At least 1.</summary>
+    [JsonPropertyName("weight")]
+    public double? Weight { get; init; }
+
+    /// <summary>Width in centimetres.</summary>
+    [JsonPropertyName("width")]
+    public double? Width { get; init; }
+}
+
 /// <summary>One parcel or pallet, packaging included. What you leave out comes from your default package in My Packages.</summary>
 public sealed class Parcel
 {
@@ -622,7 +842,7 @@ public sealed class Parcel
     [JsonPropertyName("length")]
     public double? Length { get; init; }
 
-    /// <summary>Value of the contents in EUR.</summary>
+    /// <summary>Value of the contents, in the <c>currency</c> of the call. Without one it is EUR.</summary>
     [JsonPropertyName("value")]
     public string? Value { get; init; }
 
@@ -666,7 +886,7 @@ public sealed class QuoteAddress
     [JsonPropertyName("email")]
     public string? Email { get; init; }
 
-    /// <summary>Phone number with country code.</summary>
+    /// <summary>Phone number. Without a country code it is read as a number of <c>country</c>.</summary>
     [JsonPropertyName("phone")]
     public string? Phone { get; init; }
 
@@ -685,6 +905,10 @@ public sealed class QuoteCreate
     /// <summary>Pickup day. Empty means the first possible one.</summary>
     [JsonPropertyName("collection_date")]
     public string? CollectionDate { get; init; }
+
+    /// <summary>Currency of this call, at our daily rate: every <c>value</c> you send is in it, and so are the prices of the answer. Empty means EUR. <c>expected_total</c> of an order and every charge are in EUR.</summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; init; }
 
     /// <summary>Parcels or pallets. Known values: <see cref="T:Ecoparcel.Sdk.PackageType"/>.</summary>
     [JsonPropertyName("package_type")]
@@ -813,6 +1037,90 @@ public sealed class Cancellation
     /// <summary>Where the money went. A card refund that is not possible stays on the balance. Known values: <see cref="T:Ecoparcel.Sdk.RefundTo"/>.</summary>
     [JsonPropertyName("refunded_to")]
     public string? RefundedTo { get; init; }
+}
+
+/// <summary>A parcel your products travel in. Send its size, weight, <c>description</c> and <c>value</c> as one entry of <c>parcels</c> in a price or an order, with the same <c>currency</c>.</summary>
+public sealed class EstimatedParcel
+{
+    /// <summary>Height in centimetres.</summary>
+    [JsonPropertyName("height")]
+    public required double Height { get; init; }
+
+    /// <summary>Length in centimetres.</summary>
+    [JsonPropertyName("length")]
+    public required double Length { get; init; }
+
+    /// <summary>Weight of all its products in kilograms.</summary>
+    [JsonPropertyName("weight")]
+    public required double Weight { get; init; }
+
+    /// <summary>Width in centimetres.</summary>
+    [JsonPropertyName("width")]
+    public required double Width { get; init; }
+
+    /// <summary>What is inside, from the names of the products.</summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; init; }
+
+    /// <summary>Name of that package.</summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; init; }
+
+    /// <summary>Id of the package of My Packages it is in. Empty for a size of its own.</summary>
+    [JsonPropertyName("package")]
+    public string? Package { get; init; }
+
+    /// <summary>Value of all its products, in the <c>currency</c> of the call. Without one it is EUR. When no product has a value above 0 it is the one of your default package, or empty: the order then fills it in.</summary>
+    [JsonPropertyName("value")]
+    public string? Value { get; init; }
+}
+
+/// <summary>How we would pack your products.</summary>
+public sealed class EstimatedParcels
+{
+    /// <summary>Every parcel of the shipment.</summary>
+    [JsonPropertyName("parcels")]
+    public required IReadOnlyList<EstimatedParcel> Parcels { get; init; }
+}
+
+/// <summary>An address on the map. What the map does not know is empty.</summary>
+public sealed class FoundAddress
+{
+    /// <summary>The whole address in one line, to show in a list.</summary>
+    [JsonPropertyName("label")]
+    public required string Label { get; init; }
+
+    /// <summary>Latitude.</summary>
+    [JsonPropertyName("latitude")]
+    public required double Latitude { get; init; }
+
+    /// <summary>Longitude.</summary>
+    [JsonPropertyName("longitude")]
+    public required double Longitude { get; init; }
+
+    /// <summary>Street and number.</summary>
+    [JsonPropertyName("address")]
+    public string? Address { get; init; }
+
+    /// <summary>City.</summary>
+    [JsonPropertyName("city")]
+    public string? City { get; init; }
+
+    /// <summary>Two-letter country code.</summary>
+    [JsonPropertyName("country")]
+    public string? Country { get; init; }
+
+    /// <summary>Postcode.</summary>
+    [JsonPropertyName("postcode")]
+    public string? Postcode { get; init; }
+}
+
+/// <summary>The addresses that match, best match first.</summary>
+public sealed class FoundAddresses
+{
+    /// <summary>Best match first. Empty when nothing matches.</summary>
+    [JsonPropertyName("items")]
+    public required IReadOnlyList<FoundAddress> Items { get; init; }
 }
 
 /// <summary>The label can be downloaded.</summary>
@@ -1175,6 +1483,54 @@ public sealed class OrderSummary
     public string? Reference { get; init; }
 }
 
+/// <summary>A package of My Packages.</summary>
+public sealed class Package
+{
+    /// <summary>Height in centimetres.</summary>
+    [JsonPropertyName("height")]
+    public required double Height { get; init; }
+
+    /// <summary>Package id.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>True for the default package.</summary>
+    [JsonPropertyName("is_default")]
+    public required bool IsDefault { get; init; }
+
+    /// <summary>Length in centimetres.</summary>
+    [JsonPropertyName("length")]
+    public required double Length { get; init; }
+
+    /// <summary>Its name.</summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
+
+    /// <summary>Percent of the volume kept for packing material.</summary>
+    [JsonPropertyName("packing_share")]
+    public required long PackingShare { get; init; }
+
+    /// <summary>Value in EUR, used when a call names none.</summary>
+    [JsonPropertyName("value")]
+    public required string Value { get; init; }
+
+    /// <summary>Weight in kilograms, used when a call names none.</summary>
+    [JsonPropertyName("weight")]
+    public required double Weight { get; init; }
+
+    /// <summary>Width in centimetres.</summary>
+    [JsonPropertyName("width")]
+    public required double Width { get; init; }
+}
+
+/// <summary>Every package of the account.</summary>
+public sealed class PackageList
+{
+    /// <summary>The default one first, then the newest.</summary>
+    [JsonPropertyName("items")]
+    public required IReadOnlyList<Package> Items { get; init; }
+}
+
 /// <summary>The way of one parcel.</summary>
 public sealed class ParcelTracking
 {
@@ -1307,6 +1663,58 @@ public sealed class Refund
     public Money? Fee { get; init; }
 }
 
+/// <summary>An address of My Addresses.</summary>
+public sealed class SavedAddress
+{
+    /// <summary>Street, house and flat.</summary>
+    [JsonPropertyName("address")]
+    public required string Address { get; init; }
+
+    /// <summary>City.</summary>
+    [JsonPropertyName("city")]
+    public required string City { get; init; }
+
+    /// <summary>Person the courier asks for.</summary>
+    [JsonPropertyName("contact_name")]
+    public required string ContactName { get; init; }
+
+    /// <summary>Two-letter country code.</summary>
+    [JsonPropertyName("country")]
+    public required string Country { get; init; }
+
+    /// <summary>Email address.</summary>
+    [JsonPropertyName("email")]
+    public required string Email { get; init; }
+
+    /// <summary>Address id.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>True for the default recipient.</summary>
+    [JsonPropertyName("is_default_recipient")]
+    public required bool IsDefaultRecipient { get; init; }
+
+    /// <summary>True for the sender of every order that names none.</summary>
+    [JsonPropertyName("is_default_sender")]
+    public required bool IsDefaultSender { get; init; }
+
+    /// <summary>Phone number.</summary>
+    [JsonPropertyName("phone")]
+    public required string Phone { get; init; }
+
+    /// <summary>Postcode.</summary>
+    [JsonPropertyName("postcode")]
+    public required string Postcode { get; init; }
+
+    /// <summary>Company name.</summary>
+    [JsonPropertyName("company")]
+    public string? Company { get; init; }
+
+    /// <summary>County or region.</summary>
+    [JsonPropertyName("county")]
+    public string? County { get; init; }
+}
+
 /// <summary>A locker or parcel shop.</summary>
 public sealed class ServicePoint
 {
@@ -1350,12 +1758,12 @@ public sealed class ServicePoint
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
-    /// <summary>Kilometres from the address of the order.</summary>
+    /// <summary>Kilometres from the address of the order, or from the spot you sent.</summary>
     [JsonPropertyName("distance_km")]
     public double? DistanceKm { get; init; }
 }
 
-/// <summary>The points this order can use, nearest first. A side where the courier comes to the door is empty.</summary>
+/// <summary>The points this order can use, nearest first. A side where the courier comes to the door is empty, and so is one without an address.</summary>
 public sealed class ServicePoints
 {
     /// <summary>Where the recipient can collect it.</summary>

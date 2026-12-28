@@ -6,7 +6,7 @@
 
 [Ecoparcel](https://www.ecoparcel.eu/) · [Developer docs](https://www.ecoparcel.eu/docs/) · [API reference](https://www.ecoparcel.eu/docs/api/) · [All SDKs](https://www.ecoparcel.eu/docs/sdk/)
 
-Ecoparcel is a courier for parcels and pallets across Europe. This SDK has one method for each of the 14 calls of the Ecoparcel API v2. .NET 8 or newer; the only dependency is `Microsoft.Extensions.Http`.
+Ecoparcel is a courier for parcels and pallets across Europe. This SDK has one method for each of the 24 calls of the Ecoparcel API v2. .NET 8 or newer; the only dependency is `Microsoft.Extensions.Http`.
 
 ```bash
 dotnet add package Ecoparcel.Sdk
@@ -68,8 +68,18 @@ Wherever a call takes an `order`, pass our order id or your own `reference`.
 | `client.GetLabelAsync(order)` | Download the label file |
 | `client.GetTrackingAsync(code)` | Track a shipment |
 | `client.ListServicePointsAsync(order)` | Lockers and parcel shops for an order |
+| `client.FindAddressesAsync(query)` | Find an address and its coordinates |
 | `client.UpdateOrderAsync(order, new() {...})` | Change an unpaid order |
 | `client.PayOrderAsync(order, new() {...})` | Pay an unpaid order |
+| `client.ListPackagesAsync()` | List the packages of My Packages |
+| `client.CreatePackageAsync(new() {...})` | Save a package |
+| `client.UpdatePackageAsync(packageId, new() {...})` | Change a package |
+| `client.DeletePackageAsync(packageId)` | Delete a package |
+| `client.EstimateParcelsAsync(new() { Items = [...] })` | Which parcels your products travel in |
+| `client.ListAddressesAsync(...)` | List the addresses of My Addresses |
+| `client.CreateAddressAsync(new() {...})` | Save an address |
+| `client.UpdateAddressAsync(addressId, new() {...})` | Change a saved address |
+| `client.DeleteAddressAsync(addressId)` | Delete a saved address |
 | `client.GetBalanceAsync()` | Your balance and what a payment can use |
 | `client.ListWebhooksAsync()` | List webhooks |
 | `client.CreateWebhookAsync(new() { Url = ..., Events = [...] })` | Add a webhook. Its `secret` is shown once |

@@ -7,6 +7,45 @@ public abstract class Operations
 
     internal Connection Connection { get; }
 
+    /// <summary>List saved addresses.</summary>
+    /// <remarks>The addresses of My Addresses, the default sender first, then the newest. To send from one, put it in <c>shipper</c> of a price or an order.</remarks>
+    /// <param name="limit">Rows per page, at most 100.</param>
+    /// <param name="offset">Rows to skip, at most 100000.</param>
+    /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
+    public Task<Page<SavedAddress>> ListAddressesAsync(long? limit = null, long? offset = null, CancellationToken cancellationToken = default) =>
+        Connection.CallAsync<Page<SavedAddress>>(HttpMethod.Get, "/api/v2/addresses", query: new() { ["limit"] = limit, ["offset"] = offset }, cancellationToken: cancellationToken);
+
+    /// <summary>Save an address.</summary>
+    /// <remarks>Add an address to My Addresses. One you already have is not saved twice: the answer is the saved one.</remarks>
+    /// <param name="body">The request.</param>
+    /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
+    public Task<SavedAddress> CreateAddressAsync(AddressCreate body, CancellationToken cancellationToken = default) =>
+        Connection.CallAsync<SavedAddress>(HttpMethod.Post, "/api/v2/addresses", body: body, cancellationToken: cancellationToken);
+
+    /// <summary>Find an address.</summary>
+    /// <remarks>Addresses that match a text, with their coordinates: for a search box above a map of lockers. Data © OpenStreetMap contributors.</remarks>
+    /// <param name="query">An address or a part of it, as a person types it.</param>
+    /// <param name="country">Only addresses in this country: a two-letter code.</param>
+    /// <param name="limit">Most addresses to return.</param>
+    /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
+    public Task<FoundAddresses> FindAddressesAsync(string query, string? country = null, long? limit = null, CancellationToken cancellationToken = default) =>
+        Connection.CallAsync<FoundAddresses>(HttpMethod.Get, "/api/v2/addresses/search", query: new() { ["query"] = query, ["country"] = country, ["limit"] = limit }, cancellationToken: cancellationToken);
+
+    /// <summary>Delete a saved address.</summary>
+    /// <remarks>Take an address out of My Addresses. Orders you already made keep their addresses.</remarks>
+    /// <param name="addressId">Address id.</param>
+    /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
+    public Task DeleteAddressAsync(string addressId, CancellationToken cancellationToken = default) =>
+        Connection.SendAsync(HttpMethod.Delete, Connection.Path("/api/v2/addresses/{address_id}", addressId), cancellationToken: cancellationToken);
+
+    /// <summary>Change a saved address.</summary>
+    /// <remarks>Send only what changes. Orders you already made keep their addresses.</remarks>
+    /// <param name="addressId">Address id.</param>
+    /// <param name="body">The request.</param>
+    /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
+    public Task<SavedAddress> UpdateAddressAsync(string addressId, AddressUpdate? body = null, CancellationToken cancellationToken = default) =>
+        Connection.CallAsync<SavedAddress>(HttpMethod.Put, Connection.Path("/api/v2/addresses/{address_id}", addressId), body: body ?? new(), cancellationToken: cancellationToken);
+
     /// <summary>Get the balance.</summary>
     /// <remarks>Your balance and what a payment can use now.</remarks>
     /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
@@ -31,6 +70,7 @@ public abstract class Operations
     /// <remarks>
     /// <para>Send who sends, who receives and one entry for every parcel. With <c>pay: true</c> the answer is the paid order with its <c>label</c>.</para>
     /// <para>Without <c>pay</c> the order is saved unpaid, with the status <c>draft</c>, and nothing is charged. Its answer has no <c>label</c> and no <c>tracking_url</c>. An order nobody pays is deleted after 14 days.</para>
+    /// <para>Recipient not known yet: without <c>pay</c> a <c>consignee</c> with only its <c>country</c> is enough. Send the rest with <c>PUT /orders/{order}</c>; the price can change with the postcode. Until the recipient is complete paying is a 409, and <c>errors</c> names every missing field.</para>
     /// <para>Left out: <c>shipper</c> comes from your default sender in My Addresses, and <c>parcels</c>, or part of a parcel, from your default package in My Packages. Without that default the order is refused, nothing is saved or charged, and the error names every missing field.</para>
     /// <para>No double orders: the same <c>reference</c> again returns the first order and charges nothing, while that order is unpaid or waits for the courier. Its label comes along when it is ready. With another recipient, address, parcel or service the same <c>reference</c> is a 409. Once the first order is on its way, cancelled or refunded, the <c>reference</c> can start a new order. Without a <c>reference</c> every call is a new order.</para>
     /// <para>Lockers: send a <c>transportation_type</c> with a locker and the nearest points are taken. To let your customer pick, save the order without <c>pay</c>, show the points of <c>GET /service-points</c> and pay with the chosen ones. With no point nearby the order is saved without one, and it cannot be paid until it has a point or a door service.</para>
@@ -52,7 +92,10 @@ public abstract class Operations
         Connection.CallAsync<Order>(HttpMethod.Get, Connection.Path("/api/v2/orders/{order}", order), cancellationToken: cancellationToken);
 
     /// <summary>Change an unpaid order.</summary>
-    /// <remarks>Send only what changes. The answer is the order with its new price. A paid order cannot be changed.</remarks>
+    /// <remarks>
+    /// <para>Send only what changes. The answer is the order with its new price. A paid order cannot be changed.</para>
+    /// <para>When the address or the parcels leave an order without a service, its next change needs a <c>transportation_type</c>.</para>
+    /// </remarks>
     /// <param name="order">The order's id or your own <c>reference</c>.</param>
     /// <param name="body">The request.</param>
     /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
@@ -88,6 +131,7 @@ public abstract class Operations
     /// <remarks>
     /// <para>Pay from your balance, and from your saved card what the balance does not cover. The answer is the paid order with its <c>label</c>.</para>
     /// <para>Lockers: send the points your customer chose as <c>shipper_point</c> and <c>consignee_point</c>. An order that needs a point and has none is a 409.</para>
+    /// <para>An incomplete order is a 409, and <c>errors</c> names every missing or wrong field.</para>
     /// <para>A refused payment is a 402: nothing is charged, and the order stays unpaid with the chosen points.</para>
     /// <para>202: the payment is not confirmed yet. Do not pay again, read the order.</para>
     /// </remarks>
@@ -97,6 +141,47 @@ public abstract class Operations
     /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
     public Task<OrderReceipt> PayOrderAsync(string order, OrderPay? body = null, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
         Connection.CallAsync<OrderReceipt>(HttpMethod.Post, Connection.Path("/api/v2/orders/{order}/pay", order), body: body ?? new(), idempotencyKey: idempotencyKey ?? Connection.NewIdempotencyKey(), cancellationToken: cancellationToken);
+
+    /// <summary>List packages.</summary>
+    /// <remarks>The packages of My Packages. <c>POST /packages/estimate</c> packs your products into them.</remarks>
+    /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
+    public Task<PackageList> ListPackagesAsync(CancellationToken cancellationToken = default) =>
+        Connection.CallAsync<PackageList>(HttpMethod.Get, "/api/v2/packages", cancellationToken: cancellationToken);
+
+    /// <summary>Save a package.</summary>
+    /// <remarks>Add a package to My Packages.</remarks>
+    /// <param name="body">The request.</param>
+    /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
+    public Task<Package> CreatePackageAsync(PackageCreate body, CancellationToken cancellationToken = default) =>
+        Connection.CallAsync<Package>(HttpMethod.Post, "/api/v2/packages", body: body, cancellationToken: cancellationToken);
+
+    /// <summary>Estimate the parcels.</summary>
+    /// <remarks>
+    /// <para>Which parcels your products travel in: send the products, and use the answer as <c>parcels</c> of a price or an order, with the same <c>currency</c>. Nothing is saved.</para>
+    /// <para>The package: the smallest one of My Packages that holds all products by volume, less its <c>packing_share</c>, and is as long as the longest one.</para>
+    /// <para>More than one parcel: when no package holds them all, the largest is filled first. A parcel weighs at most 30 kg, unless one product alone is heavier. A product that fits no package is a parcel of its own size.</para>
+    /// <para>No packages in My Packages: the products are stacked, and each parcel has the size of its stack, up to 30 kg.</para>
+    /// <para>A product without all three sizes: all products are one parcel in your default package. Without a default package that is a 422.</para>
+    /// </remarks>
+    /// <param name="body">The request.</param>
+    /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
+    public Task<EstimatedParcels> EstimateParcelsAsync(ItemsToPack body, CancellationToken cancellationToken = default) =>
+        Connection.CallAsync<EstimatedParcels>(HttpMethod.Post, "/api/v2/packages/estimate", body: body, isReadOnly: true, cancellationToken: cancellationToken);
+
+    /// <summary>Delete a package.</summary>
+    /// <remarks>Take a package out of My Packages. Orders you already made keep their parcels.</remarks>
+    /// <param name="packageId">Package id.</param>
+    /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
+    public Task DeletePackageAsync(string packageId, CancellationToken cancellationToken = default) =>
+        Connection.SendAsync(HttpMethod.Delete, Connection.Path("/api/v2/packages/{package_id}", packageId), cancellationToken: cancellationToken);
+
+    /// <summary>Change a package.</summary>
+    /// <remarks>Send only what changes. Orders you already made keep their parcels.</remarks>
+    /// <param name="packageId">Package id.</param>
+    /// <param name="body">The request.</param>
+    /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
+    public Task<Package> UpdatePackageAsync(string packageId, PackageUpdate? body = null, CancellationToken cancellationToken = default) =>
+        Connection.CallAsync<Package>(HttpMethod.Put, Connection.Path("/api/v2/packages/{package_id}", packageId), body: body ?? new(), cancellationToken: cancellationToken);
 
     /// <summary>Get a price.</summary>
     /// <remarks>
@@ -109,11 +194,21 @@ public abstract class Operations
         Connection.CallAsync<Quote>(HttpMethod.Post, "/api/v2/quotes", body: body, isReadOnly: true, cancellationToken: cancellationToken);
 
     /// <summary>Find lockers for an order.</summary>
-    /// <remarks>The lockers and parcel shops this order can use, within 10 km of each address, nearest first. Send the chosen <c>id</c>s when you pay.</remarks>
+    public Task<ServicePoints> ListServicePointsAsync(string order, CancellationToken cancellationToken) =>
+        ListServicePointsAsync(order, null, null, null, cancellationToken);
+
+    /// <summary>Find lockers for an order.</summary>
+    /// <remarks>
+    /// <para>The lockers and parcel shops this order can use, within 10 km of each address, nearest first. Send the chosen <c>id</c>s when you pay.</para>
+    /// <para>With <c>latitude</c> and <c>longitude</c> both sides are searched around that spot, for example one from <c>GET /addresses/search</c>.</para>
+    /// </remarks>
     /// <param name="order">The order's id or your own <c>reference</c>.</param>
+    /// <param name="latitude">Look around this spot, not around the address. Send it with <c>longitude</c>.</param>
+    /// <param name="longitude">Look around this spot, not around the address. Send it with <c>latitude</c>.</param>
+    /// <param name="limit">Most points for each side.</param>
     /// <param name="cancellationToken">Stops the call, also while it waits to try again.</param>
-    public Task<ServicePoints> ListServicePointsAsync(string order, CancellationToken cancellationToken = default) =>
-        Connection.CallAsync<ServicePoints>(HttpMethod.Get, "/api/v2/service-points", query: new() { ["order"] = order }, cancellationToken: cancellationToken);
+    public Task<ServicePoints> ListServicePointsAsync(string order, double? latitude = null, double? longitude = null, long? limit = null, CancellationToken cancellationToken = default) =>
+        Connection.CallAsync<ServicePoints>(HttpMethod.Get, "/api/v2/service-points", query: new() { ["order"] = order, ["latitude"] = latitude, ["longitude"] = longitude, ["limit"] = limit }, cancellationToken: cancellationToken);
 
     /// <summary>Track a parcel.</summary>
     /// <remarks>Where a shipment is, parcel by parcel. Your own order needs only its code. For any other shipment, or without a key, add the <c>postcode</c> of either address.</remarks>
@@ -152,7 +247,7 @@ public abstract class Operations
 
 internal static class Facts
 {
-    internal const string SdkVersion = "1.0.0";
+    internal const string SdkVersion = "1.1.0";
 
     internal static readonly Dictionary<string, Type> WebhookEvents = new()
     {
