@@ -29,6 +29,7 @@ internal static class ParcelLocker
                 Email = "erika@example.com",
             },
             Parcels = [new() { Weight = 2, Length = 30, Width = 20, Height = 10, Description = "Books", Value = "45.00" }],
+            Currency = "EUR",
             TransportationType = TransportationType.LockerToLocker,
         });
         var points = await client.ListServicePointsAsync(draft.Id);
