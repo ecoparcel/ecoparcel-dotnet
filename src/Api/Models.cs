@@ -730,6 +730,10 @@ public sealed class OrderUpdate
     [JsonPropertyName("customs")]
     public CustomsInput? Customs { get; init; }
 
+    /// <summary>Parcels or pallets. Send <c>parcels</c> to match. Known values: <see cref="T:Ecoparcel.Sdk.PackageType"/>.</summary>
+    [JsonPropertyName("package_type")]
+    public string? PackageType { get; init; }
+
     /// <summary>Replaces every parcel.</summary>
     [JsonPropertyName("parcels")]
     public IReadOnlyList<Parcel>? Parcels { get; init; }
