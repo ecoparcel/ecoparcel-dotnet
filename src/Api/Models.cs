@@ -125,6 +125,18 @@ public static class OrderSource
 
     /// <summary><c>odoo</c></summary>
     public const string Odoo = "odoo";
+
+    /// <summary><c>ebay</c></summary>
+    public const string Ebay = "ebay";
+
+    /// <summary><c>magento</c></summary>
+    public const string Magento = "magento";
+
+    /// <summary><c>opencart</c></summary>
+    public const string Opencart = "opencart";
+
+    /// <summary><c>wix</c></summary>
+    public const string Wix = "wix";
 }
 
 /// <summary>Where an order stands. <c>draft</c> is not paid yet, <c>in_queue</c> is paid and being booked, <c>new</c> is booked.</summary>
